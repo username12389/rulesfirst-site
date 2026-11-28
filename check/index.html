@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtest health check: free, private, in your browser | Rules First Research</title>
+<meta name="description" content="Drop in your backtest returns or equity curve and get an honest report: deflated Sharpe ratio, bootstrap range, drawdowns, stability and red flags. Runs in your browser; nothing is uploaded.">
+<meta property="og:title" content="Backtest health check">
+<meta property="og:description" content="The report an honest reviewer would write about your backtest, in ten seconds. Free, private, runs in your browser.">
+<meta property="og:image" content="https://username12389.github.io/rulesfirst-site/img/luck-card.png">
+<meta property="og:url" content="https://username12389.github.io/rulesfirst-site/check/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://username12389.github.io/rulesfirst-site/check/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+:root{--ink:#16181D;--ink2:#3B3F45;--muted:#5A5F66;--line:#DAD8D0;--bg:#F7F6F2;--teal:#0F6E6A;--teal-d:#0A4F4C;--mint:#E3F0EE;--red:#A3332B;--amber:#8A5A00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:17px;line-height:1.55}
+a{color:var(--teal)}a:hover{color:var(--teal-d)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:600;font-size:19px;color:var(--ink);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px}
+nav a[aria-current]{color:var(--ink);font-weight:600;text-decoration:none}
+.kicker{margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.06em;color:var(--muted)}
+h1{margin:0;font-size:clamp(38px,6vw,64px);line-height:1.05;font-weight:600;letter-spacing:-.02em}
+h2{margin:0;font-size:28px;font-weight:600}
+h3{margin:0;font-size:19px;font-weight:600}
+.lede{margin:0;font-size:21px;color:var(--ink2);max-width:760px}
+.hero{padding:64px 0 32px;display:flex;flex-direction:column;gap:20px}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-bottom:56px}
+@media (max-width:860px){.tool{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:18px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:500}
+.hint{font-weight:400;font-size:14px;color:var(--muted)}
+input,select{font:inherit;font-family:'IBM Plex Mono',monospace;font-size:20px;padding:10px 12px;border:1px solid #BDBAB0;border-radius:8px;background:#fff;color:var(--ink);width:100%;min-height:48px}
+input:focus,select:focus{outline:3px solid #9CCFC9;border-color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+details{border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:500;color:var(--teal)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid #BDBAB0;background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.chip:hover{border-color:var(--teal)}
+.result{position:relative}
+.big{font-family:'IBM Plex Mono',monospace;font-size:clamp(56px,9vw,88px);line-height:1;letter-spacing:-.02em}
+.verdict{display:inline-block;font-weight:600;font-size:15px;padding:6px 12px;border-radius:999px;align-self:flex-start}
+.v-pass{background:#E3F0EE;color:var(--teal-d)}.v-prom{background:#EEF3E2;color:#3F5B12}.v-coin{background:#F9EEDA;color:var(--amber)}.v-luck{background:#FBEBEB;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.stats{grid-template-columns:1fr}}
+.stat{border-top:1px solid var(--line);padding-top:10px}
+.stat b{display:block;font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:500}
+.stat span{font-size:14px;color:var(--muted)}
+.bar{height:10px;border-radius:99px;background:#ECEAE3;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .35s}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:hover{border-color:var(--teal-d)}
+section.block{padding:56px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+.cols{display:flex;flex-wrap:wrap;gap:20px}
+.cols>article{flex:1 1 240px;border-top:3px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.cols>article p{margin:0;color:var(--ink2)}
+.red{font-size:15px;color:var(--muted)}
+.offer{display:flex;flex-wrap:wrap;gap:16px}
+.offer>div{flex:1 1 260px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.offer>div.hl{border:2px solid var(--teal)}
+.price{font-family:'IBM Plex Mono',monospace;font-size:28px}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:28px;align-items:center}
+@media (max-width:860px){.sub{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{padding:40px 0 56px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px;font-size:14px;color:var(--muted)}
+footer p{margin:0;max-width:820px}
+
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:700px){.row3{grid-template-columns:1fr}}
+.drop{border:2px dashed #BDBAB0;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;cursor:pointer;background:var(--bg)}
+.drop.over,.drop:hover{border-color:var(--teal);background:#EEF6F4}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:12px;padding:18px}
+.flags{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="brand" href="../">Rules First Research</a>
+<nav aria-label="Main">
+<a href="../check/" aria-current="page">Health check</a>
+<a href="../luck/">Luck calculator</a>
+<a href="../ledger/">Scoreboard</a>
+<a href="../#review">Backtest reviews</a>
+<a href="https://shreyash2rulesfirst.substack.com/">Newsletter</a>
+</nav>
+</header>
+
+<section class="hero">
+<p class="kicker">FREE TOOL &#183; RUNS IN YOUR BROWSER &#183; NOTHING IS UPLOADED</p>
+<h1>Backtest health check</h1>
+<p class="lede">Drop in your backtest's returns or equity curve and get the report an honest reviewer would write: the luck test, the range of plausible Sharpe ratios, drawdowns, stability and red flags.</p>
+</section>
+
+<div class="tool" style="grid-template-columns:minmax(0,1fr)">
+<div class="card" id="inputCard">
+<h2 style="font-size:22px">Your backtest</h2>
+<label class="drop" id="drop" for="file">
+<span style="font-weight:600">Drop a CSV here, or click to choose a file</span>
+<span class="hint">Two columns: date, then daily returns (0.004 or 0.4%) or an equity curve / price. A header row is fine. Exports from Excel, TradingView, QuantConnect, backtrader and most tools work.</span>
+<input id="file" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none">
+</label>
+<details>
+<summary>Or paste the data</summary>
+<textarea id="paste" rows="6" style="width:100%;font-family:'IBM Plex Mono',monospace;font-size:14px;padding:10px;border:1px solid #BDBAB0;border-radius:8px;margin-top:10px" placeholder="date,return&#10;2021-01-04,0.0042&#10;2021-01-05,-0.0013&#10;..."></textarea>
+</details>
+<div class="row3">
+<label>Versions tried
+<span class="hint">Every setting and tweak you looked at.</span>
+<input id="tries" type="number" min="1" step="1" value="1">
+</label>
+<label>Cash rate, % a year
+<span class="hint">Subtracted before the Sharpe ratio.</span>
+<input id="cash" type="number" min="0" step="0.25" value="0">
+</label>
+<label>Data
+<span class="hint">Detected from the dates.</span>
+<select id="freq"><option value="auto" selected>Auto</option><option value="252">Daily</option><option value="52">Weekly</option><option value="12">Monthly</option></select>
+</label>
+</div>
+<div class="btns">
+<button type="button" class="btn primary" id="run">Run the check</button>
+<button type="button" class="btn" id="sample">Try a sample</button>
+</div>
+<p class="hint" id="status" style="margin:0" aria-live="polite"></p>
+</div>
+</div>
+
+<section id="report" class="block" style="display:none;border-top:0;padding-top:0">
+<div class="card" style="gap:22px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start">
+<div>
+<p class="kicker" id="rpKicker">REPORT</p>
+<h2 id="rpTitle" style="margin-top:6px">&#8211;</h2>
+<p id="rpSub" style="margin:6px 0 0;color:var(--ink2)"></p>
+</div>
+<span class="verdict" id="rpVerdict">&#8211;</span>
+</div>
+<div class="grid4" id="kpis"></div>
+<div>
+<h3 style="margin-bottom:8px">Equity curve and drawdowns</h3>
+<div id="chart" style="width:100%"></div>
+</div>
+<div class="two">
+<div class="panel">
+<h3>The luck test</h3>
+<p id="luckText" style="margin:8px 0 0;color:var(--ink2)"></p>
+</div>
+<div class="panel">
+<h3>How sure is the Sharpe ratio?</h3>
+<p id="bootText" style="margin:8px 0 0;color:var(--ink2)"></p>
+</div>
+</div>
+<div>
+<h3>Red flags</h3>
+<ul id="flags" class="flags"></ul>
+</div>
+<div class="panel" style="background:var(--bg)">
+<h3>What this check can't see</h3>
+<p style="margin:8px 0 0;color:var(--ink2)">A returns file can't show <b>look-ahead</b> (signals using data that wasn't available yet), <b>missing dead companies</b> in the data, <b>costs</b> that weren't charged, or whether any years were <b>held back</b> from design. Those need someone to read how the backtest was built.</p>
+</div>
+<div class="offer" id="offer">
+<div class="hl">
+<h3>Get a person to check the rest</h3>
+<div class="price">&#163;95</div>
+<p style="margin:0;color:var(--muted)">A written second opinion on all five checks within five working days. Your report summary is pre-filled in the email; attach your backtest notes or code.</p>
+<a class="btn primary" id="mailOffer" href="mailto:calakshayjain11@gmail.com">Ask for a second opinion</a>
+</div>
+<div>
+<h3>Share or keep this report</h3>
+<p style="margin:0;color:var(--muted)">Copy a plain-text summary to paste into a forum post, a pitch deck review or your own notes.</p>
+<button type="button" class="btn" id="copySum">Copy summary</button>
+</div>
+</div>
+<p class="red" style="margin:0">Education and research on historical data, not investment advice. Reviews cover the evidence only, never whether to trade.</p>
+</div>
+</section>
+
+<section class="block">
+<div class="sub">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2>One honest test a week</h2>
+<p style="margin:0;color:var(--ink2)">Every Tuesday a popular trading idea goes through these checks in public, rules written first. 31 tests so far, 1 pass. Free.</p>
+<p style="margin:0"><a href="../luck/">Quick version: the four-number luck calculator</a> &#183; <a href="../ledger/">All 31 results</a></p>
+</div>
+<iframe src="https://shreyash2rulesfirst.substack.com/embed" title="Subscribe to Rules First Research" width="480" height="320" style="border:1px solid #EEE;background:#fff;width:100%;max-width:480px;border-radius:12px" frameborder="0" scrolling="no"></iframe>
+</div>
+</section>
+<footer>
+<p>Rules First Research publishes education and research on historical data. Nothing here is investment advice or a personal recommendation, and it does not take into account anyone's circumstances. Past results do not predict future ones. Investments can fall as well as rise, and you may get back less than you put in. The author is not authorised by the Financial Conduct Authority to give investment advice.</p>
+<p>&#169; 2026 Rules First Research. Contact: <a href="mailto:calakshayjain11@gmail.com">calakshayjain11@gmail.com</a>. Follow on <a href="https://x.com/RulesFirstLab">X</a> and <a href="https://bsky.app/profile/rulesfirst.bsky.social">Bluesky</a>.</p>
+</footer>
+</div>
+<script>
+// Deflated Sharpe ratio maths (Bailey and Lopez de Prado), mirroring rulesfirst/dsr.py.
+// Sharpe ratios are per period inside these functions; kurtosis is raw (3 = normal).
+const EULER_GAMMA = 0.5772156649015329;
+
+function normCdf(x) {
+  // W. J. Cody's rational approximation via erfc, accurate to about 1e-15.
+  const z = Math.abs(x) / Math.SQRT2;
+  let r;
+  if (z < 0.5) {
+    const t = z * z;
+    const p = ((((0.185777706184603153 * t + 3.16112374387056560) * t + 113.864154151050156) * t + 377.485237685302021) * t + 3209.37758913846947);
+    const q = (((t + 23.6012909523441209) * t + 244.024637934444173) * t + 1282.61652607737228) * t + 2844.23683343917062;
+    const erf = z * p / q;
+    return x >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
+  }
+  if (z < 4) {
+    const p = (((((((5.64188496988670089e-1 * z + 8.88314979438837594) * z + 66.1191906371416295) * z + 298.635138197400131) * z + 881.95222124176909) * z + 1712.04761263407058) * z + 2051.07837782607147) * z + 1230.33935479799725);
+    const q = (((((((z + 15.7449261107098347) * z + 117.693950891312499) * z + 537.181101862009858) * z + 1621.38957456669019) * z + 3290.79923573345963) * z + 4362.61909014324716) * z + 3439.36767414372164) * z + 1230.33935480374942;
+    r = Math.exp(-z * z) * p / q;
+  } else {
+    const t = 1 / (z * z);
+    const p = ((((1.63153871373020978e-2 * t + 3.05326634961232344e-1) * t + 3.60344899949804439e-1) * t + 1.25781726111229246e-1) * t + 1.60837851487422766e-2) * t + 6.58749161529837803e-4;
+    const q = ((((t + 2.56852019228982242) * t + 1.87295284992346725) * t + 5.27905102951428412e-1) * t + 6.05183413124413191e-2) * t + 2.33520497626869185e-3;
+    r = Math.exp(-z * z) / z * (0.564189583547756287 - t * p / q);
+  }
+  return x >= 0 ? 1 - 0.5 * r : 0.5 * r;
+}
+
+function normPpf(p) {
+  // Acklam's algorithm with one Halley refinement step.
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+  const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+  const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+  const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+  const lo = 0.02425, hi = 1 - lo;
+  let x;
+  if (p < lo) {
+    const q = Math.sqrt(-2 * Math.log(p));
+    x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  } else if (p <= hi) {
+    const q = p - 0.5, r = q * q;
+    x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  } else {
+    const q = Math.sqrt(-2 * Math.log(1 - p));
+    x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  const e = normCdf(x) - p;
+  const u = e * Math.sqrt(2 * Math.PI) * Math.exp(x * x / 2);
+  return x - u / (1 + x * u / 2);
+}
+
+function probabilisticSharpe(sr, srBench, nObs, skew = 0, kurt = 3) {
+  const denom = Math.sqrt(Math.max(1e-12, 1 - skew * sr + (kurt - 1) / 4 * sr * sr));
+  return normCdf((sr - srBench) * Math.sqrt(nObs - 1) / denom);
+}
+
+function expectedMaxSharpe(nTrials, varTrials) {
+  if (nTrials <= 1) return 0;
+  const z1 = normPpf(1 - 1 / nTrials);
+  const z2 = normPpf(1 - 1 / (nTrials * Math.E));
+  return Math.sqrt(varTrials) * ((1 - EULER_GAMMA) * z1 + EULER_GAMMA * z2);
+}
+
+function deflatedSharpe(sr, nObs, nTrials, varTrials, skew = 0, kurt = 3) {
+  return probabilisticSharpe(sr, expectedMaxSharpe(nTrials, varTrials), nObs, skew, kurt);
+}
+
+// Calculator in the reader's units: annual Sharpe, years, periods per year, number of versions tried.
+// spreadAnn: optional annualised standard deviation of Sharpe across the versions tried; when absent,
+// the spread a zero-edge strategy would show by chance over this sample is used (1 / sqrt(years)).
+function luckCheck({ sharpeAnn, years, perYear, tries, skew = 0, kurt = 3, spreadAnn = null }) {
+  const n = Math.max(2, Math.round(years * perYear));
+  const sr = sharpeAnn / Math.sqrt(perYear);
+  const varTrials = spreadAnn == null ? 1 / n : Math.pow(spreadAnn / Math.sqrt(perYear), 2);
+  const benchPP = expectedMaxSharpe(tries, varTrials);
+  const dsr = probabilisticSharpe(sr, benchPP, n, skew, kurt);
+  const psr = probabilisticSharpe(sr, 0, n, skew, kurt);
+  return { n, dsr, psr, luckSharpeAnn: benchPP * Math.sqrt(perYear) };
+}
+
+// Years of data at which the same Sharpe would reach the target probability of beating luck.
+function yearsNeeded(args, target = 0.95) {
+  if (args.sharpeAnn <= 0) return Infinity;
+  const at = (y) => luckCheck({ ...args, years: y }).dsr;
+  let lo = 1 / args.perYear * 3, hi = 500;
+  if (at(hi) < target) return Infinity;
+  if (at(lo) >= target) return lo;
+  for (let i = 0; i < 80; i++) {
+    const mid = Math.sqrt(lo * hi);
+    if (at(mid) >= target) hi = mid; else lo = mid;
+  }
+  return hi;
+}
+
+
+// Backtest health check maths. Depends on luckmath.js (normCdf, normPpf, probabilisticSharpe, expectedMaxSharpe).
+// All functions take arrays of per-period simple returns.
+
+function parseSeries(text) {
+  // Accepts CSV/TSV/semicolon text with an optional header. Uses the last numeric column as the value
+  // and the first column as a date if it parses. Percent strings ("1.2%") are converted.
+  const lines = text.replace(/\r/g, "").split("\n").map((l) => l.trim()).filter((l) => l.length);
+  const rows = [];
+  for (const line of lines) {
+    const cells = line.split(/[,;\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
+    let val = null, pct = false;
+    for (let i = cells.length - 1; i >= 0; i--) {
+      let c = cells[i].replace(/[£$€\s]/g, "");
+      if (c.endsWith("%")) { pct = true; c = c.slice(0, -1); }
+      if (c !== "" && !isNaN(Number(c))) { val = Number(c) / (pct ? 100 : 1); break; }
+    }
+    if (val === null) continue; // header or junk
+    let date = null;
+    if (cells.length > 1) { const d = Date.parse(cells[0]); if (!isNaN(d)) date = new Date(d); }
+    rows.push({ date, val, pct });
+  }
+  return rows;
+}
+
+function inferKind(vals) {
+  // "returns" if values look like per-period returns; otherwise "levels" (prices or equity curve).
+  const finite = vals.filter((v) => isFinite(v));
+  const absMax = Math.max(...finite.map(Math.abs));
+  const allPos = finite.every((v) => v > 0);
+  if (absMax <= 1 && !(allPos && Math.min(...finite) > 0.5)) return "returns";
+  return "levels";
+}
+
+function inferPerYear(dates) {
+  const ds = dates.filter((d) => d instanceof Date);
+  if (ds.length < 3) return 252;
+  const gaps = [];
+  for (let i = 1; i < ds.length; i++) gaps.push((ds[i] - ds[i - 1]) / 86400000);
+  gaps.sort((a, b) => a - b);
+  const med = gaps[Math.floor(gaps.length / 2)];
+  if (med <= 1.5) return 252;
+  if (med <= 8) return 52;
+  if (med <= 35) return 12;
+  if (med <= 100) return 4;
+  return 1;
+}
+
+function toReturns(rows, kind) {
+  if (kind === "returns") return rows.map((r) => r.val);
+  const out = [];
+  for (let i = 1; i < rows.length; i++) out.push(rows[i].val / rows[i - 1].val - 1);
+  return out;
+}
+
+const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+function std(a) { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) * (x - m), 0) / (a.length - 1)); }
+function skewKurt(a) {
+  // Population moments, matching scipy.stats.skew / kurtosis(fisher=False) defaults (bias=True).
+  const m = mean(a), n = a.length;
+  let m2 = 0, m3 = 0, m4 = 0;
+  for (const x of a) { const d = x - m; m2 += d * d; m3 += d * d * d; m4 += d * d * d * d; }
+  m2 /= n; m3 /= n; m4 /= n;
+  return { skew: m3 / Math.pow(m2, 1.5), kurt: m4 / (m2 * m2) };
+}
+
+function sharpe(a) { const s = std(a); return s > 0 ? mean(a) / s : 0; } // per period
+
+function drawdowns(a) {
+  let eq = 1, peak = 1, maxDD = 0, cur = 0, longest = 0, curLen = 0;
+  const curve = [1], dd = [0];
+  for (const r of a) {
+    eq *= 1 + r;
+    if (eq >= peak) { peak = eq; curLen = 0; } else { curLen++; }
+    cur = eq / peak - 1;
+    if (cur < maxDD) maxDD = cur;
+    if (curLen > longest) longest = curLen;
+    curve.push(eq); dd.push(cur);
+  }
+  return { maxDD, longest, curve, dd, total: eq - 1 };
+}
+
+function autocorr1(a) {
+  const m = mean(a); let num = 0, den = 0;
+  for (let i = 0; i < a.length; i++) { const d = a[i] - m; den += d * d; if (i > 0) num += d * (a[i - 1] - m); }
+  return den > 0 ? num / den : 0;
+}
+
+// Small seeded PRNG so the bootstrap is reproducible for the same input.
+function mulberry32(seed) { return function () { let t = (seed += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+function bootstrapSharpeCI(a, perYear, draws = 1000, block = 20, level = 0.9, seed = 7) {
+  // Circular block bootstrap of the annualised Sharpe ratio.
+  const n = a.length, rnd = mulberry32(seed), b = Math.max(1, Math.min(block, Math.floor(n / 4) || 1));
+  const out = [];
+  const sample = new Array(n);
+  for (let d = 0; d < draws; d++) {
+    let k = 0;
+    while (k < n) { const start = Math.floor(rnd() * n); for (let j = 0; j < b && k < n; j++, k++) sample[k] = a[(start + j) % n]; }
+    out.push(sharpe(sample) * Math.sqrt(perYear));
+  }
+  out.sort((x, y) => x - y);
+  const lo = out[Math.floor(((1 - level) / 2) * draws)], hi = out[Math.ceil((1 - (1 - level) / 2) * draws) - 1];
+  const pNeg = out.filter((x) => x <= 0).length / draws;
+  return { lo, hi, pNeg };
+}
+
+function healthCheck(rets, perYear, tries = 1, cashAnn = 0) {
+  const n = rets.length;
+  const rf = cashAnn / perYear;
+  const ex = rets.map((r) => r - rf);
+  const srPP = sharpe(ex);
+  const { skew, kurt } = skewKurt(ex);
+  const dd = drawdowns(rets);
+  const years = n / perYear;
+  const annRet = Math.pow(1 + dd.total, 1 / years) - 1;
+  const annVol = std(rets) * Math.sqrt(perYear);
+  const down = rets.filter((r) => r < 0);
+  const downDev = down.length > 1 ? Math.sqrt(down.reduce((s, x) => s + x * x, 0) / n) * Math.sqrt(perYear) : NaN;
+  const half = Math.floor(n / 2);
+  const sr1 = sharpe(ex.slice(0, half)) * Math.sqrt(perYear), sr2 = sharpe(ex.slice(half)) * Math.sqrt(perYear);
+  const varTrials = 1 / n;
+  const psr = probabilisticSharpe(srPP, 0, n, skew, kurt);
+  const dsr = probabilisticSharpe(srPP, expectedMaxSharpe(tries, varTrials), n, skew, kurt);
+  const luckSR = expectedMaxSharpe(tries, varTrials) * Math.sqrt(perYear);
+  const boot = bootstrapSharpeCI(ex, perYear);
+  const ac1 = autocorr1(rets);
+  const posFrac = rets.filter((r) => r > 0).length / n;
+  return { n, years, perYear, annRet, annVol, sharpeAnn: srPP * Math.sqrt(perYear), sortino: (mean(ex) * perYear) / downDev, maxDD: dd.maxDD,
+           longestDD: dd.longest, calmar: dd.maxDD < 0 ? annRet / -dd.maxDD : NaN, skew, kurt, psr, dsr, luckSR, boot, sr1, sr2, ac1, posFrac,
+           curve: dd.curve, ddSeries: dd.dd, total: dd.total };
+}
+
+function redFlags(h) {
+  const f = [];
+  if (h.sharpeAnn > 3) f.push(["Sharpe above 3", "Very rare outside high-frequency trading. Check for look-ahead, missing costs or stale prices."]);
+  if (h.ac1 > 0.15 && h.perYear >= 52) f.push(["Returns are smoothed", "Strong day-to-day autocorrelation (" + h.ac1.toFixed(2) + ") often means stale or illiquid prices, which flatter volatility and Sharpe."]);
+  if (h.maxDD > -0.05 && h.years >= 3 && h.annRet > 0.08) f.push(["Almost no drawdowns", "Years of strong returns with a worst fall under 5% is unusual. Ask what was left out."]);
+  if (h.kurt > 10) f.push(["Fat tails", "Kurtosis of " + h.kurt.toFixed(1) + ": a few days drive the result. Check what happens without the best five."]);
+  if (h.skew < -1) f.push(["Crash risk", "Strong negative skew (" + h.skew.toFixed(2) + "): small steady gains, occasional big losses. Common in option-selling and carry."]);
+  if (Math.sign(h.sr1) !== Math.sign(h.sr2) || Math.abs(h.sr1 - h.sr2) > 1) f.push(["Unstable over time", "Sharpe " + h.sr1.toFixed(2) + " in the first half against " + h.sr2.toFixed(2) + " in the second."]);
+  if (h.years < 3) f.push(["Short history", "Under three years of data. Even a real edge is hard to tell from luck this quickly."]);
+  if (h.boot.lo <= 0) f.push(["Could be zero", "The 90% range for the Sharpe ratio includes zero (" + h.boot.lo.toFixed(2) + " to " + h.boot.hi.toFixed(2) + ")."]);
+  return f;
+}
+
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let lastText = null, lastName = "";
+  const pct = (x, d = 1) => (isFinite(x) ? (x * 100).toFixed(d) + "%" : "–");
+  const num = (x, d = 2) => (isFinite(x) ? x.toFixed(d) : "–");
+  const prob = (p) => { const v = p * 100; return v >= 99.9 ? ">99.9%" : v < 0.1 ? "<0.1%" : (v >= 99 || v < 10 ? v.toFixed(1) : v.toFixed(0)) + "%"; };
+  const periodWord = { 252: "trading days", 52: "weeks", 12: "months", 4: "quarters", 1: "years" };
+
+  function status(t, bad) { $("status").textContent = t; $("status").style.color = bad ? "#A3332B" : ""; }
+
+  function sampleText() {
+    // 20 strategies with no edge, 5 years of daily data; keep the best one. Seeded so it is the same every time.
+    const rnd = mulberry32(2026);
+    const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    let best = null, bestS = -Infinity;
+    for (let k = 0; k < 20; k++) {
+      const r = []; for (let i = 0; i < 1260; i++) r.push(0.01 * gauss());
+      const s = sharpe(r); if (s > bestS) { bestS = s; best = r; }
+    }
+    const d = new Date(Date.UTC(2021, 0, 4)); const lines = ["date,return"];
+    for (const r of best) { while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1); lines.push(d.toISOString().slice(0, 10) + "," + r.toFixed(6)); d.setUTCDate(d.getUTCDate() + 1); }
+    return lines.join("\n");
+  }
+
+  function chartSVG(curve, dd) {
+    const W = 1000, H = 300, H2 = 110, pad = 8, n = curve.length;
+    const logs = curve.map((v) => Math.log(Math.max(v, 1e-6)));
+    const lo = Math.min(...logs), hi = Math.max(...logs), span = hi - lo || 1;
+    const x = (i) => pad + (i / (n - 1)) * (W - 2 * pad);
+    const y = (v) => pad + (1 - (Math.log(Math.max(v, 1e-6)) - lo) / span) * (H - 2 * pad);
+    const step = Math.max(1, Math.floor(n / 1200));
+    let p = ""; for (let i = 0; i < n; i += step) p += (p ? "L" : "M") + x(i).toFixed(1) + "," + y(curve[i]).toFixed(1);
+    p += "L" + x(n - 1).toFixed(1) + "," + y(curve[n - 1]).toFixed(1);
+    const mdd = Math.min(...dd) || -0.01;
+    const y2 = (v) => H + 20 + (v / mdd) * H2;
+    let a = "M" + x(0) + "," + (H + 20);
+    for (let i = 0; i < n; i += step) a += "L" + x(i).toFixed(1) + "," + y2(dd[i]).toFixed(1);
+    a += "L" + x(n - 1).toFixed(1) + "," + y2(dd[n - 1]).toFixed(1) + "L" + x(n - 1) + "," + (H + 20) + "Z";
+    const base = y(1);
+    return `<svg viewBox="0 0 ${W} ${H + H2 + 40}" width="100%" role="img" aria-label="Equity curve and drawdowns" style="display:block">
+<line x1="${pad}" x2="${W - pad}" y1="${base.toFixed(1)}" y2="${base.toFixed(1)}" stroke="#DAD8D0" stroke-dasharray="4 4"/>
+<path d="${p}" fill="none" stroke="#0F6E6A" stroke-width="2"/>
+<text x="${pad}" y="${(base - 6).toFixed(1)}" font-size="13" fill="#5A5F66" font-family="IBM Plex Sans, sans-serif">start</text>
+<path d="${a}" fill="#F4D7D3" stroke="#A3332B" stroke-width="1"/>
+<text x="${pad}" y="${H + 14}" font-size="13" fill="#5A5F66" font-family="IBM Plex Sans, sans-serif">drawdown (worst ${(mdd * 100).toFixed(1)}%)</text>
+</svg>`;
+  }
+
+  function verdictFor(h) {
+    if (h.dsr >= 0.95 && h.boot.lo > 0) return ["Passes the statistical checks", "v-pass"];
+    if (h.dsr >= 0.8) return ["Promising, not proven", "v-prom"];
+    if (h.dsr >= 0.5) return ["Unproven", "v-coin"];
+    return ["Most likely luck", "v-luck"];
+  }
+
+  function summary(h, tries, name) {
+    const [v] = verdictFor(h);
+    return [
+      "Rules First backtest health check" + (name ? " (" + name + ")" : ""),
+      "Data: " + h.n + " " + periodWord[h.perYear] + " (" + h.years.toFixed(1) + " years); versions tried: " + tries,
+      "Annual return " + pct(h.annRet) + ", volatility " + pct(h.annVol) + ", Sharpe " + num(h.sharpeAnn) + ", worst drawdown " + pct(h.maxDD),
+      "Chance it beats luck: " + prob(h.dsr) + " (best Sharpe expected from luck: " + num(h.luckSR) + ")",
+      "90% range for the Sharpe ratio: " + num(h.boot.lo) + " to " + num(h.boot.hi),
+      "First half / second half Sharpe: " + num(h.sr1) + " / " + num(h.sr2),
+      "Red flags: " + (redFlags(h).map((f) => f[0]).join("; ") || "none found"),
+      "Verdict: " + v,
+      "https://username12389.github.io/rulesfirst-site/check/",
+    ].join("\n");
+  }
+
+  function run(text, name) {
+    if (!text) { status("Choose a file, paste data or try the sample first.", true); return; }
+    const rows = parseSeries(text);
+    if (rows.length < 30) { status("Found " + rows.length + " rows with numbers. The check needs at least 30.", true); return; }
+    const kind = inferKind(rows.map((r) => r.val));
+    const perYear = $("freq").value === "auto" ? inferPerYear(rows.map((r) => r.date)) : parseInt($("freq").value, 10);
+    const rets = toReturns(rows, kind).filter((r) => isFinite(r));
+    if (rets.some((r) => r <= -1)) { status("Some periods lose 100% or more. Check the file holds returns or an equity curve, not profit in pounds.", true); return; }
+    const tries = Math.max(1, Math.round(parseFloat($("tries").value) || 1));
+    const cash = Math.max(0, parseFloat($("cash").value) || 0) / 100;
+    const h = healthCheck(rets, perYear, tries, cash);
+    const [vText, vCls] = verdictFor(h);
+    status("Read " + rows.length + " rows as " + (kind === "returns" ? "returns" : "an equity curve or prices") + ", " + periodWord[perYear] + ".");
+    $("report").style.display = "";
+    $("rpKicker").textContent = "REPORT" + (name ? " · " + name.toUpperCase() : "");
+    $("rpTitle").textContent = prob(h.dsr) + " chance this beats luck";
+    $("rpSub").textContent = h.years.toFixed(1) + " years of " + (perYear === 252 ? "daily" : perYear === 52 ? "weekly" : perYear === 12 ? "monthly" : "periodic") + " data, " + tries + (tries === 1 ? " version" : " versions") + " tried.";
+    $("rpVerdict").textContent = vText; $("rpVerdict").className = "verdict " + vCls;
+    const k = [["Annual return", pct(h.annRet)], ["Volatility", pct(h.annVol)], ["Sharpe ratio", num(h.sharpeAnn)], ["Worst drawdown", pct(h.maxDD)],
+               ["Longest drawdown", h.longestDD + " " + periodWord[perYear]], ["Sortino", num(h.sortino)], ["Skew / kurtosis", num(h.skew) + " / " + num(h.kurt, 1)], ["Up " + (perYear === 252 ? "days" : "periods"), pct(h.posFrac, 0)]];
+    $("kpis").innerHTML = k.map(([a, b]) => `<div class="stat"><b>${b}</b><span>${a}</span></div>`).join("");
+    $("chart").innerHTML = chartSVG(h.curve, h.ddSeries);
+    $("luckText").innerHTML = tries === 1
+      ? `With one version there is no luck to deflate. The chance the true Sharpe is above zero, allowing for skew and fat tails, is <b>${prob(h.psr)}</b>. If you tried other versions first, enter that number above: it changes this a lot.`
+      : `Test ${tries} versions with no edge over this much data and the best would score a Sharpe of about <b>${num(h.luckSR)}</b> by luck alone. This one scores ${num(h.sharpeAnn)}, so the chance it beats luck is <b>${prob(h.dsr)}</b> (deflated Sharpe ratio).`;
+    $("bootText").innerHTML = `Resampling the returns in 20-${perYear === 252 ? "day" : "period"} blocks, 1,000 times, puts the Sharpe ratio between <b>${num(h.boot.lo)}</b> and <b>${num(h.boot.hi)}</b> nine times in ten. In ${pct(h.boot.pNeg, 0)} of resamples it was zero or below. First half: ${num(h.sr1)}; second half: ${num(h.sr2)}.`;
+    const flags = redFlags(h);
+    $("flags").innerHTML = flags.length ? flags.map(([t, d]) => `<li><b>${t}.</b> ${d}</li>`).join("") : `<li><b>None of the automatic red flags fired.</b> That still leaves the four checks below, which no returns file can show.</li>`;
+    const sum = summary(h, tries, name);
+    $("mailOffer").href = "mailto:calakshayjain11@gmail.com?subject=" + encodeURIComponent("Second opinion request") + "&body=" + encodeURIComponent("Hello,\n\nI'd like a second opinion on this backtest. My health check summary:\n\n" + sum + "\n\nHow it was built (rules, data source, costs, any held-back years):\n\n\n[Attach your backtest notes or code]\n");
+    $("copySum").onclick = async () => { try { await navigator.clipboard.writeText(sum); $("copySum").textContent = "Copied"; setTimeout(() => ($("copySum").textContent = "Copy summary"), 1500); } catch (e) { window.prompt("Copy this summary:", sum); } };
+    $("report").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("file").addEventListener("change", (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader(); rd.onload = () => { lastText = rd.result; lastName = f.name; status("Loaded " + f.name + ". Set versions tried, then run the check."); }; rd.readAsText(f);
+  });
+  const drop = $("drop");
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { lastText = rd.result; lastName = f.name; run(lastText, lastName); }; rd.readAsText(f); });
+  $("run").addEventListener("click", () => { const p = $("paste").value.trim(); if (p) { lastText = p; lastName = "pasted data"; } run(lastText, lastName); });
+  $("sample").addEventListener("click", () => { lastText = sampleText(); lastName = "sample: best of 20 strategies with no edge"; $("tries").value = 20; $("freq").value = "auto"; run(lastText, lastName); });
+})();
+
+</script>
+</body>
+</html>
